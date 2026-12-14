@@ -4,46 +4,41 @@ import { productPage } from './pages/product.js'
 import { cartPage } from './pages/cart.js'
 import { profilePage } from './pages/profile.js'
 
-function notFoundPage() {
-  document.querySelector('#app').innerHTML = `
-    <div class="min-h-screen bg-gray-50 flex flex-col items-center justify-center text-center px-4">
-      <h1 class="text-6xl font-bold text-orange-600">404</h1>
-      <p class="text-xl font-semibold mt-2 text-gray-800">ไม่พบหน้านี้</p>
-      <a href="/" data-link class="mt-6 inline-block bg-gray-800 text-white px-5 py-2 rounded-lg">
-        ← กลับหน้าแรก
-      </a>
-    </div>
-  `
+const nav = `
+  <nav class="bg-orange-600 text-white px-6 py-3 flex gap-4 text-sm">
+    <a href="/" data-link class="font-bold">ก๋วยเตี๋ยวลุงสมชาย</a>
+    <a href="/" data-link>หน้าแรก</a>
+    <a href="/product" data-link>สินค้า</a>
+    <a href="/cart" data-link>ตะกร้า</a>
+    <a href="/profile" data-link>โปรไฟล์</a>
+  </nav>
+`
+
+const routes = {
+  '/': homePage,
+  '/product': productPage,
+  '/products': productPage,
+  '/cart': cartPage,
+  '/profile': profilePage,
 }
 
-function router() {
-  const path = window.location.pathname
-
-  if (path === '/') {
-    homePage()
-  } else if (path === '/product' || path === '/products') {
-    productPage()
-  } else if (path === '/cart') {
-    cartPage()
-  } else if (path === '/profile') {
-    profilePage()
-  } else {
-    notFoundPage()
+function render() {
+  const page = routes[window.location.pathname]
+  if (!page) {
+    document.querySelector('#app').innerHTML = `${nav}<div class="p-6">404 ไม่พบหน้า <a href="/" data-link class="underline">กลับหน้าแรก</a></div>`
+    return
   }
+  page()
+  document.querySelector('#app').insertAdjacentHTML('afterbegin', nav)
 }
 
-// ดักจับการคลิกลิงก์ที่มี data-link เพื่อเปลี่ยนหน้าโดยไม่ต้องโหลดเว็บใหม่
 document.addEventListener('click', (e) => {
   const link = e.target.closest('[data-link]')
-  if (link) {
-    e.preventDefault()
-    window.history.pushState(null, null, link.getAttribute('href'))
-    router()
-  }
+  if (!link) return
+  e.preventDefault()
+  history.pushState(null, '', link.getAttribute('href'))
+  render()
 })
 
-// รองรับปุ่ม Back / Forward ของเบราว์เซอร์
-window.addEventListener('popstate', router)
-
-// โหลดหน้าครั้งแรก
-router()
+window.addEventListener('popstate', render)
+render()
